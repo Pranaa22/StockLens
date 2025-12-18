@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>StockLens - Moving Average Forecast</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container header-bar">
+        <div class="title-wrap">
+          <h1>StockLens</h1>
+          <div class="sub">
+            Prediksi penjualan &amp; saran restock berbasis Moving Average (SMA / WMA).
+          </div>
+        </div>
+
+        <!-- SWITCH TEMA -->
+        <button id="btnTheme" class="switch-btn" type="button" aria-label="Ganti tema">
+          <span class="switch-icon">🌙</span>
+          <span class="switch-ball"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="grid">
+        <!-- KIRI: INPUT DATA -->
+        <div class="card">
+          <h2>1. Input Data Penjualan</h2>
+          <p class="muted">
+            Masukkan data penjualan per periode (misal per minggu). Satu angka per baris.
+          </p>
+
+          <label class="lbl" for="txtData">Data penjualan historis</label>
+          <textarea
+            id="txtData"
+            rows="10"
+            placeholder="Contoh (terlama di baris pertama):
+10
+12
+9
+11
+13
+15
+14"
+          ></textarea>
+
+          <div class="row-between">
+            <div class="muted small">
+              Default: baris terbawah = data paling baru.
+            </div>
+            <label class="pill">
+              <input type="checkbox" id="latestTop" />
+              <span>Data terbaru di baris TERATAS</span>
+            </label>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn secondary" id="btnExample">
+              Isi Contoh
+            </button>
+            <button type="button" class="btn ghost" id="btnClear">
+              Bersihkan
+            </button>
+          </div>
+        </div>
+
+        <!-- KANAN: PARAMETER & HASIL -->
+        <div class="card">
+          <h2>2. Parameter &amp; Hasil</h2>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="lbl" for="n">Periode Moving Average (n)</label>
+              <input
+                id="n"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="misal 3"
+              />
+            </div>
+            <div class="field">
+              <label class="lbl" for="leadTime">Lead time (hari)</label>
+              <input
+                id="leadTime"
+                type="number"
+                min="1"
+                step="1"
+                placeholder="misal 7"
+              />
+            </div>
+          </div>
+
+                <div class="field-row">
+          <div class="field">
+            <label class="lbl" for="safetyStock">Stok cadangan (unit)</label>
+            <input
+              id="safetyStock"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="misal 20"
+            />
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="onhand">Stok saat ini (unit)</label>
+            <input
+              id="onhand"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="misal 50"
+            />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="lbl" for="method">Metode</label>
+            <select id="method">
+              <option value="sma">Simple Moving Average (SMA)</option>
+              <option value="wma">Weighted Moving Average (WMA)</option>
+            </select>
+          </div>
+        </div>
+
+          <div class="actions">
+            <button type="button" class="btn primary" id="btnCalc">
+              Hitung Forecast
+            </button>
+          </div>
+
+          <div class="results">
+            <div class="result-row">
+              <div>
+                <div class="result-label">Forecast (per periode)</div>
+                <div class="result-value" id="outForecast">-</div>
+              </div>
+              <div>
+                <div class="result-label">Metode</div>
+                <div class="result-badge" id="outMethod">-</div>
+              </div>
+            </div>
+
+                      <div class="result-grid">
+            <div class="stat">
+              <div class="stat-label">Rata-rata per hari*</div>
+              <div class="stat-value" id="outPerDay">-</div>
+              <div class="stat-note small muted">
+                *Asumsi 1 periode = 7 hari.
+              </div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Kebutuhan selama lead time</div>
+              <div class="stat-value" id="outNeedLeadTime">-</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Total kebutuhan (termasuk stok cadangan)</div>
+              <div class="stat-value accent" id="outNeedTotal">-</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Stok saat ini</div>
+              <div class="stat-value" id="outOnHand">-</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Saran restock</div>
+              <div class="stat-value accent" id="outToOrder">-</div>
+            </div>
+          </div>
+
+            <div class="meta small">
+              <div id="outParams">-</div>
+              <div id="outStatus" class="muted">Belum ada perhitungan.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COREKAN PERHITUNGAN -->
+      <section class="section">
+        <div class="section-header">
+          <h2>3. Coretan Perhitungan</h2>
+          <button type="button" class="btn ghost small" id="btnCopyScratch">
+            Salin coretan
+          </button>
+        </div>
+        <div class="prebox" id="coretan">
+          Belum ada perhitungan. Isi data lalu klik &quot;Hitung Forecast&quot;.
+        </div>
+      </section>
+
+      <!-- GRAFIK -->
+      <section class="section">
+        <h2>4. Visualisasi Data &amp; Forecast</h2>
+        <p class="muted small">
+          Garis biru: data historis per periode. Garis putus-putus: nilai
+          forecast periode berikutnya.
+        </p>
+        <div class="card">
+          <div class="chart-wrap">
+            <canvas id="chart"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <span class="muted small">
+          *Perhitungan ini contoh sederhana. Untuk keputusan stok riil,
+          sesuaikan dengan konteks bisnis &amp; data yang lebih lengkap.
+        </span>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
